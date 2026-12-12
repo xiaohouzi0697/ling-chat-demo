@@ -1,8 +1,8 @@
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 
-// base 使用相对路径，既能部署在 https://<user>.github.io/<repo>/，
-// 也能部署在用户主页仓库根路径下，无需改配置。
+// base 使用相对路径，直接适用于项目仓库 https://<user>.github.io/<repo>/，
+// 无需按仓库名调整配置。
 export default defineConfig({
   base: './',
   plugins: [vue()],

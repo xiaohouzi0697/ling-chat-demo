@@ -32,7 +32,7 @@ npm run preview
 2. 推送到 `main` 分支（或手动触发 workflow）后，`.github/workflows/deploy-github-pages.yml` 会构建并发布。
 3. 访问 `https://<用户名>.github.io/<仓库名>/`。
 
-构建使用 `base: './'`，因此用户主页仓库（`<用户名>.github.io`）与项目仓库都能直接使用，无需改配置。
+构建使用 `base: './'`，直接适用于项目仓库 `https://<用户名>.github.io/<仓库名>/`，无需修改配置。
 
 ## 使用前提
 
