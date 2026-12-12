@@ -2,7 +2,7 @@ name: Deploy LingChat static client to GitHub Pages
 
 on:
   push:
-    branches: [master]
+    branches: [main]
     paths:
       - '.github/github-pages/**'
       - '.github/workflows/deploy-github-pages.yml'

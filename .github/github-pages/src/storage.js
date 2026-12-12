@@ -49,6 +49,13 @@ async function run(storeName, mode, action) {
 
 const byUpdatedAt = (a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || '')
 
+// autoIncrement 主键的表不能带 id: undefined（存在但不是合法 key，Chrome 会抛 DataError）
+function withoutEmptyId(record) {
+  const data = { ...record }
+  if (data.id === undefined || data.id === null) delete data.id
+  return data
+}
+
 export const configStore = {
   async list() {
     const items = await run('configs', 'readonly', (store) => store.getAll())
@@ -56,7 +63,7 @@ export const configStore = {
   },
   save(config) {
     const now = new Date().toISOString()
-    const record = { ...config, updatedAt: now }
+    const record = withoutEmptyId({ ...config, updatedAt: now })
     if (record.id) return run('configs', 'readwrite', (store) => store.put(record))
     record.createdAt = now
     return run('configs', 'readwrite', (store) => store.add(record))
@@ -75,7 +82,7 @@ export const conversationStore = {
     return run('conversations', 'readonly', (store) => store.get(id))
   },
   create(data) {
-    return run('conversations', 'readwrite', (store) => store.add(data))
+    return run('conversations', 'readwrite', (store) => store.add(withoutEmptyId(data)))
   },
   update(record) {
     return run('conversations', 'readwrite', (store) => store.put(record))
@@ -90,7 +97,7 @@ export const conversationStore = {
     })
   },
   addMessage(message) {
-    return run('messages', 'readwrite', (store) => store.add(message))
+    return run('messages', 'readwrite', (store) => store.add(withoutEmptyId(message)))
   },
   async remove(id) {
     const database = await openDatabase()
