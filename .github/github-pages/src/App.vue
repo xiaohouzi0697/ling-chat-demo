@@ -56,9 +56,9 @@ const summaries = computed(() => conversations.value.map((conversation) => ({
   modelName: configs.value.find((config) => config.id === conversation.modelConfigId)?.name || '未知模型',
 })))
 
-function notify(message, type = 'error') {
+function notify(message, type = 'error', hint = '') {
   window.clearTimeout(toastTimer)
-  toast.value = { message, type }
+  toast.value = { message, type, hint }
   toastTimer = window.setTimeout(() => { toast.value = null }, 4000)
 }
 
@@ -443,7 +443,10 @@ onUnmounted(() => {
       <div v-if="toast" class="toast" :class="`toast--${toast.type}`" role="alert">
         <CheckCircle2 v-if="toast.type === 'success'" :size="19" />
         <AlertCircle v-else :size="19" />
-        <span>{{ toast.message }}</span>
+        <span class="toast__body">
+          {{ toast.message }}
+          <small v-if="toast.hint">{{ toast.hint }}</small>
+        </span>
         <button aria-label="关闭提示" @click="toast = null"><X :size="16" /></button>
       </div>
     </Transition>

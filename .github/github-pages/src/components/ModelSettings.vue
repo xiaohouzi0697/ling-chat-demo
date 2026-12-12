@@ -108,7 +108,8 @@ async function remove() {
     const conversations = await conversationStore.list()
     const used = conversations.filter((conversation) => conversation.modelConfigId === form.id).length
     if (used > 0) {
-      emit('notify', `该模型已用于 ${used} 个历史会话，不能删除`, 'error')
+      emit('notify', `该模型已用于 ${used} 个历史会话，不能删除`, 'error',
+        '请先删除历史会话，或使用顶部的「清除本地数据」全部删除')
       return
     }
     if (!window.confirm('确定删除这个模型配置吗？')) return
