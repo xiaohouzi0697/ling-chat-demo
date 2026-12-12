@@ -1,7 +1,7 @@
 <script setup>
 import { onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { Check, KeyRound, Plus, Save, Trash2, X, Zap } from 'lucide-vue-next'
-import { configStore } from '../storage'
+import { configStore, conversationStore } from '../storage'
 import { testConfig } from '../llm'
 
 const props = defineProps({
@@ -101,9 +101,17 @@ async function testConnection() {
 }
 
 async function remove() {
-  if (!form.id || !window.confirm('确定删除这个模型配置吗？')) return
+  if (!form.id) return
   deleting.value = true
   try {
+    // 与后端一致：已被历史会话使用的配置不允许删除，避免出现悬空引用
+    const conversations = await conversationStore.list()
+    const used = conversations.filter((conversation) => conversation.modelConfigId === form.id).length
+    if (used > 0) {
+      emit('notify', `该模型已用于 ${used} 个历史会话，不能删除`, 'error')
+      return
+    }
+    if (!window.confirm('确定删除这个模型配置吗？')) return
     await configStore.remove(form.id)
     emit('changed')
     emit('notify', '模型配置已删除', 'success')
