@@ -4,6 +4,7 @@ import { AlertCircle, CheckCircle2, X } from 'lucide-vue-next'
 import AppSidebar from './components/AppSidebar.vue'
 import ChatView from './components/ChatView.vue'
 import ModelSettings from './components/ModelSettings.vue'
+import NoticeModal from './components/NoticeModal.vue'
 import { configStore, conversationStore, requestPersistentStorage } from './storage'
 import { streamChat } from './llm'
 
@@ -41,6 +42,7 @@ const loadingConfigs = ref(true)
 const loadingConversation = ref(false)
 const sending = ref(false)
 const settingsOpen = ref(false)
+const noticeOpen = ref(false)
 const sidebarOpen = ref(false)
 const sidebarCollapsed = ref(localStorage.getItem('lingchat-sidebar-collapsed') === '1')
 const toast = ref(null)
@@ -328,6 +330,11 @@ function stopGeneration() {
   if (abortController) abortController.abort()
 }
 
+function closeNotices() {
+  noticeOpen.value = false
+  localStorage.setItem('lingchat-notice-ack', '1')
+}
+
 async function removeConversation(id) {
   if (sending.value || !window.confirm('确定删除这个会话吗？删除后无法恢复。')) return
   try {
@@ -356,6 +363,7 @@ watch(sidebarCollapsed, (collapsed) => localStorage.setItem('lingchat-sidebar-co
 onMounted(async () => {
   window.addEventListener('keydown', shortcut)
   requestPersistentStorage()
+  if (!localStorage.getItem('lingchat-notice-ack')) noticeOpen.value = true
   await Promise.all([loadConfigs(), loadConversations()])
 })
 
@@ -395,6 +403,7 @@ onUnmounted(() => {
       @send="sendMessage"
       @stop="stopGeneration"
       @open-settings="settingsOpen = true"
+      @open-notices="noticeOpen = true"
       @toggle-sidebar="toggleSidebar"
       @select-theme="themeId = $event"
     />
@@ -405,6 +414,7 @@ onUnmounted(() => {
       @changed="loadConfigs"
       @notify="notify"
     />
+    <NoticeModal :open="noticeOpen" @close="closeNotices" />
     <Transition name="toast">
       <div v-if="toast" class="toast" :class="`toast--${toast.type}`" role="alert">
         <CheckCircle2 v-if="toast.type === 'success'" :size="19" />
