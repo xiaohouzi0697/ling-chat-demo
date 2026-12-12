@@ -36,13 +36,6 @@ sql/schema.sql            数据库建表脚本
 
 后端不会自动初始化数据库。首次运行前请在 MySQL 客户端完整执行一次 `sql/schema.sql`，脚本会创建并选择 `langchain4j_demo` 数据库，然后创建全部数据表。
 
-已有数据库升级时执行：
-
-```sql
-ALTER TABLE model_config ADD COLUMN system_prompt VARCHAR(2000) NULL AFTER max_tokens;
-ALTER TABLE chat_message ADD COLUMN stopped TINYINT(1) NOT NULL DEFAULT 0 AFTER duration_ms;
-```
-
 启动后端：
 
 ```powershell
