@@ -1,6 +1,6 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { ArrowDown, ArrowUp, Check, ChevronDown, Copy, Info, PanelLeftClose, PanelLeftOpen, Palette, Settings2, Sparkles, Square, User } from 'lucide-vue-next'
+import { ArrowDown, ArrowUp, Check, ChevronDown, Copy, Info, PanelLeftClose, PanelLeftOpen, Palette, Settings2, Sparkles, Square, Trash2, User } from 'lucide-vue-next'
 import { marked } from 'marked'
 import DOMPurify from 'dompurify'
 import hljs from 'highlight.js/lib/core'
@@ -89,7 +89,7 @@ const props = defineProps({
   themeId: { type: String, default: 'lime' },
 })
 
-const emit = defineEmits(['update:selectedModelId', 'send', 'stop', 'openSettings', 'openNotices', 'toggleSidebar', 'selectTheme'])
+const emit = defineEmits(['update:selectedModelId', 'send', 'stop', 'openSettings', 'openNotices', 'clearData', 'toggleSidebar', 'selectTheme'])
 
 const input = ref('')
 const textarea = ref()
@@ -405,6 +405,9 @@ function formatDuration(value) {
         <span><i></i>{{ activeModel ? '模型已就绪' : '等待配置模型' }}</span>
       </div>
       <div class="model-picker">
+        <button class="icon-button" title="清除本地数据" aria-label="清除本地数据" @click="emit('clearData')">
+          <Trash2 :size="18" />
+        </button>
         <button class="icon-button" title="使用须知" aria-label="使用须知" @click="emit('openNotices')">
           <Info :size="18" />
         </button>

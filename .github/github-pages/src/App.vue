@@ -5,6 +5,7 @@ import AppSidebar from './components/AppSidebar.vue'
 import ChatView from './components/ChatView.vue'
 import ModelSettings from './components/ModelSettings.vue'
 import NoticeModal from './components/NoticeModal.vue'
+import ConfirmModal from './components/ConfirmModal.vue'
 import { configStore, conversationStore, requestPersistentStorage } from './storage'
 import { streamChat } from './llm'
 
@@ -43,6 +44,7 @@ const loadingConversation = ref(false)
 const sending = ref(false)
 const settingsOpen = ref(false)
 const noticeOpen = ref(false)
+const clearConfirmOpen = ref(false)
 const sidebarOpen = ref(false)
 const sidebarCollapsed = ref(localStorage.getItem('lingchat-sidebar-collapsed') === '1')
 const toast = ref(null)
@@ -335,6 +337,22 @@ function closeNotices() {
   localStorage.setItem('lingchat-notice-ack', '1')
 }
 
+async function clearAllData() {
+  try {
+    await Promise.all([configStore.clear(), conversationStore.clear()])
+    configs.value = []
+    conversations.value = []
+    current.value = null
+    selectedId.value = null
+    selectedConfigId.value = null
+    localStorage.removeItem('lingchat-config-id')
+    clearConfirmOpen.value = false
+    notify('已清除全部本地数据', 'success')
+  } catch (error) {
+    notify(`清除失败：${error.message}`)
+  }
+}
+
 async function removeConversation(id) {
   if (sending.value || !window.confirm('确定删除这个会话吗？删除后无法恢复。')) return
   try {
@@ -404,6 +422,7 @@ onUnmounted(() => {
       @stop="stopGeneration"
       @open-settings="settingsOpen = true"
       @open-notices="noticeOpen = true"
+      @clear-data="clearConfirmOpen = true"
       @toggle-sidebar="toggleSidebar"
       @select-theme="themeId = $event"
     />
@@ -415,6 +434,11 @@ onUnmounted(() => {
       @notify="notify"
     />
     <NoticeModal :open="noticeOpen" @close="closeNotices" />
+    <ConfirmModal
+      :open="clearConfirmOpen"
+      @close="clearConfirmOpen = false"
+      @confirm="clearAllData"
+    />
     <Transition name="toast">
       <div v-if="toast" class="toast" :class="`toast--${toast.type}`" role="alert">
         <CheckCircle2 v-if="toast.type === 'success'" :size="19" />

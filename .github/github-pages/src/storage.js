@@ -71,6 +71,9 @@ export const configStore = {
   remove(id) {
     return run('configs', 'readwrite', (store) => store.delete(id))
   },
+  clear() {
+    return run('configs', 'readwrite', (store) => store.clear())
+  },
 }
 
 export const conversationStore = {

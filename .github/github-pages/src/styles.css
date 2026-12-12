@@ -567,3 +567,21 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   .notice-modal__footer p { text-align: center; }
   .notice-modal__footer .primary-button { width: 100%; }
 }
+
+.confirm-modal {
+  width: min(392px, 100%); padding: 24px 24px 20px; border-radius: 18px; background: #fff; text-align: center;
+  border: 1px solid rgba(255, 255, 255, .6); box-shadow: 0 28px 80px rgba(12, 22, 12, .24);
+}
+.confirm-modal__icon {
+  width: 42px; height: 42px; margin: 0 auto 14px; display: grid; place-items: center;
+  border-radius: 12px; background: #fdeeeb; color: #c0584c;
+}
+.confirm-modal h2 { margin: 0 0 8px; font-size: 16px; letter-spacing: -.2px; }
+.confirm-modal p { margin: 0; color: #7f877b; font-size: 11px; line-height: 1.75; }
+.confirm-modal__actions { display: flex; justify-content: center; gap: 9px; margin-top: 20px; }
+.danger-solid-button {
+  display: inline-flex; align-items: center; justify-content: center; height: 38px; padding: 0 15px;
+  border: 0; border-radius: 8px; background: #c0584c; color: #fff; font-size: 11px; font-weight: 500;
+  transition: background .2s;
+}
+.danger-solid-button:hover { background: #ac4a3f; }
