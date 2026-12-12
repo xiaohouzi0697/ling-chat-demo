@@ -1,0 +1,37 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: langchain4j-demo
+  mvc:
+    async:
+      request-timeout: 120000
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/langchain4j_demo?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
+    username: root
+    password: root
+  jackson:
+    time-zone: Asia/Shanghai
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+  global-config:
+    banner: false
+
+app:
+  chat:
+    history-limit: 20
+    system-prompt: 你是一位专业、乐于助人的 AI 助手。请使用规范、清晰的 Markdown 回答，不要在正文中输出无意义的井号或其他格式占位符。
+
+logging:
+  level:
+    root: info
+    com.example.test: info
+    com.example.test.mapper: debug
+    dev.langchain4j: warn
+  pattern:
+    console: "%d{HH:mm:ss.SSS} %-5level [%thread] %logger{36} - %msg%n"
