@@ -296,11 +296,15 @@ function selectTheme(id) {
 const currentModelId = computed(() => props.detail?.modelConfigId ?? props.selectedModelId)
 const currentModelLabel = computed(() => {
   if (props.detail?.modelName) return props.detail.modelName
-  return props.models.find((item) => item.id === props.selectedModelId)?.name || '选择模型'
+  return props.models.find((item) => item.id === props.selectedModelId)?.name || '请先配置模型'
 })
 
 function toggleModelMenu() {
   if (props.detail || props.sending) return
+  if (!props.models.length) {
+    emit('openSettings')
+    return
+  }
   modelMenuOpen.value = !modelMenuOpen.value
   if (modelMenuOpen.value) themeMenuOpen.value = false
 }
@@ -415,7 +419,11 @@ function formatDuration(value) {
           <button
             type="button"
             class="model-select__trigger"
-            :class="{ 'model-select__trigger--open': modelMenuOpen, 'model-select__trigger--disabled': !!detail || sending }"
+            :class="{
+              'model-select__trigger--open': modelMenuOpen,
+              'model-select__trigger--disabled': !!detail || sending,
+              'model-select__trigger--empty': !models.length,
+            }"
             :disabled="!!detail || sending"
             aria-label="选择模型"
             aria-haspopup="listbox"
@@ -427,6 +435,12 @@ function formatDuration(value) {
           </button>
           <Transition name="popover">
             <div v-if="modelMenuOpen" class="model-select__menu" role="listbox" aria-label="选择模型">
+              <div v-if="!models.length" class="model-select__empty">
+                <p>还没有模型配置</p>
+                <button type="button" class="model-select__empty-action" @click="emit('openSettings'); modelMenuOpen = false">
+                  去添加模型
+                </button>
+              </div>
               <button
                 v-for="model in models"
                 :key="model.id"
