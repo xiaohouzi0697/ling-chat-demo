@@ -96,8 +96,17 @@ export const conversationStore = {
       request.onerror = () => reject(request.error)
     })
   },
-  addMessage(message) {
-    return run('messages', 'readwrite', (store) => store.add(withoutEmptyId(message)))
+  async addMessage(message) {
+    const data = withoutEmptyId(message)
+    const database = await openDatabase()
+    return new Promise((resolve, reject) => {
+      const transaction = database.transaction('messages', 'readwrite')
+      const request = transaction.objectStore('messages').add(data)
+      // add() 的 request.result 只是自增主键，这里返回完整记录，调用方才能直接渲染
+      transaction.oncomplete = () => resolve({ ...data, id: request.result })
+      transaction.onerror = () => reject(transaction.error)
+      transaction.onabort = () => reject(transaction.error)
+    })
   },
   async remove(id) {
     const database = await openDatabase()

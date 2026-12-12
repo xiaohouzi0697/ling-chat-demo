@@ -147,7 +147,7 @@ marked.use({
 })
 
 function normalizeMarkdown(content) {
-  return content.replace(/([^\s#])#{3,}(?=\s*(?:\r?\n|$))/g, '$1')
+  return (content || '').replace(/([^\s#])#{3,}(?=\s*(?:\r?\n|$))/g, '$1')
 }
 
 function renderMarkdown(content) {
