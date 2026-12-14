@@ -20,6 +20,7 @@ export const modelApi = {
   update: (id, data) => http.put(`/models/${id}`, data).then((res) => res.data),
   remove: (id) => http.delete(`/models/${id}`),
   test: (data) => http.post('/models/test', data).then((res) => res.data),
+  testSaved: (id, data) => http.post(`/models/${id}/test`, data).then((res) => res.data),
 }
 
 function parseSseBlock(block) {

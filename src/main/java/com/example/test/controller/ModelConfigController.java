@@ -53,4 +53,9 @@ public class ModelConfigController {
     public Map<String, String> test(@Valid @RequestBody ModelConfigRequest request) {
         return Map.of("message", modelConfigService.test(request));
     }
+
+    @PostMapping("/{id}/test")
+    public Map<String, String> testSaved(@PathVariable Long id, @Valid @RequestBody ModelConfigRequest request) {
+        return Map.of("message", modelConfigService.test(id, request));
+    }
 }

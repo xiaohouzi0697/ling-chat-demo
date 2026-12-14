@@ -77,6 +77,17 @@ public class ModelConfigService {
         return chatModelService.test(config);
     }
 
+    /**
+     * 使用已有配置测试连接：请求中 API Key 留空时沿用数据库中保存的密钥。
+     */
+    public String test(Long id, ModelConfigRequest request) {
+        ModelConfig stored = get(id);
+        ModelConfig config = new ModelConfig();
+        config.setApiKey(stored.getApiKey());
+        apply(config, request, true);
+        return chatModelService.test(config);
+    }
+
     public ModelConfig get(Long id) {
         ModelConfig config = modelConfigMapper.selectById(id);
         if (config == null) {

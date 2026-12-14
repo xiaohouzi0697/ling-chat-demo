@@ -46,7 +46,7 @@ function payload() {
 
 watch(() => props.open, (open) => { if (open) fillForm(props.models[0]) })
 
-function validate(requireKey = false) {
+function validate() {
   if (!form.name.trim() || !form.baseUrl.trim() || !form.modelName.trim()) {
     emit('notify', '请完整填写配置名称、接口地址和模型名称', 'error')
     return false
@@ -55,7 +55,8 @@ function validate(requireKey = false) {
     emit('notify', '最大 Token 需在 1 至 32768 之间', 'error')
     return false
   }
-  if ((requireKey || !selectedId.value) && !form.apiKey.trim()) {
+  // 编辑已有配置时允许留空：后端会沿用数据库中保存的密钥
+  if (!selectedId.value && !form.apiKey.trim()) {
     emit('notify', '请填写 API Key', 'error')
     return false
   }
@@ -81,11 +82,15 @@ async function save() {
 }
 
 async function testConnection() {
-  if (!validate(true)) return
+  if (!validate()) return
   testing.value = true
   testPassed.value = false
   try {
-    const result = await modelApi.test(payload())
+    // 编辑态且未重新输入密钥时，走后端已保存的配置进行测试
+    const useSavedKey = selectedId.value && !form.apiKey.trim()
+    const result = useSavedKey
+      ? await modelApi.testSaved(selectedId.value, payload())
+      : await modelApi.test(payload())
     testPassed.value = true
     emit('notify', result.message || '连接成功', 'success')
   } catch (error) {
